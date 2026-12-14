@@ -69,7 +69,7 @@ export default async function ShippingReturnsPage() {
           <h2 className="font-heading text-3xl text-beige">Returns Policy</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5">
             <li>
-              Unworn, unwashed items with original tags may be returned within 14
+              Unworn, unwashed items with original tags may be returned within 7
               days of delivery.
             </li>
             <li>

@@ -5,6 +5,8 @@ import { orderSchema } from "@/lib/validations/api";
 import { generateOrderNumber, isPaymentProviderConfigured } from "@/lib/orders";
 import { getSiteSettings } from "@/lib/data/settings";
 import { calculateShipping } from "@/lib/shipping";
+import { calculateTax, findProvince, round2 } from "@/lib/tax";
+import { evaluateCoupon, redeemCoupon } from "@/lib/coupons";
 import {
   isVariantPurchasable,
 } from "@/lib/inventory";
@@ -40,7 +42,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { items, shippingAddress, notes, shippingMethod } =
+    const { items, shippingAddress, notes, shippingMethod, couponCode } =
       orderSchema.parse(body);
 
     await connectDB();
@@ -116,16 +118,45 @@ export async function POST(request: Request) {
       return jsonError(shippingCalc.error, 400);
     }
 
-    const tax = 0;
-    const total = subtotal + shippingCalc.shipping + tax;
+    if (!findProvince(shippingAddress.province)) {
+      return jsonError("Please select a valid Canadian province.", 400);
+    }
+
+    let discount = 0;
+    let appliedCoupon = "";
+    let shippingAmount = shippingCalc.shipping;
+    if (couponCode?.trim()) {
+      const result = await evaluateCoupon({
+        code: couponCode,
+        subtotal,
+        email: shippingAddress.email,
+      });
+      if (!result.ok || !result.coupon) {
+        return jsonError(result.error || "Invalid discount code", 400);
+      }
+      discount = result.discount;
+      appliedCoupon = result.coupon.code;
+      if (result.freeShipping) shippingAmount = 0;
+    }
+
+    const taxResult = calculateTax(
+      subtotal - discount + shippingAmount,
+      shippingAddress.province
+    );
+    const tax = taxResult.tax;
+    const total = round2(subtotal - discount + shippingAmount + tax);
     const orderNumber = await generateOrderNumber();
 
     const order = await Order.create({
       orderNumber,
       items: lineItems,
       subtotal,
-      shipping: shippingCalc.shipping,
+      shipping: shippingAmount,
       tax,
+      taxLabel: taxResult.label,
+      taxRate: taxResult.rate,
+      discount,
+      couponCode: appliedCoupon,
       total,
       shippingMethod: shippingCalc.method,
       shippingAddress,
@@ -146,6 +177,7 @@ export async function POST(request: Request) {
         );
       }
       await order.save();
+      await redeemCoupon(order.couponCode);
 
       try {
         const payload = buildOrderEmailPayload(order, settings.currency);

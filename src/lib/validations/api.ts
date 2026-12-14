@@ -47,6 +47,7 @@ export const orderSchema = z.object({
   shippingAddress: shippingAddressSchema,
   shippingMethod: z.enum(["standard", "local"]).default("standard"),
   notes: z.string().max(1000).optional(),
+  couponCode: z.string().max(40).optional(),
 });
 
 const productColorSchema = z.object({
@@ -236,4 +237,44 @@ export const siteSettingsUpdateSchema = z.object({
   seoTitle: seoTitleField,
   seoDescription: seoDescriptionField,
   currency: z.string().optional(),
+});
+
+const couponBaseSchema = z.object({
+    code: z
+      .string()
+      .trim()
+      .min(3, "Code must be at least 3 characters")
+      .max(40)
+      .regex(/^[A-Za-z0-9_-]+$/, "Use letters, numbers, - or _ only"),
+    description: z.string().max(200).default(""),
+    type: z.enum(["percentage", "fixed", "free_shipping"]),
+    value: z.coerce.number().min(0).default(0),
+    minSubtotal: z.coerce.number().min(0).default(0),
+    startsAt: z.string().nullable().optional(),
+    expiresAt: z.string().nullable().optional(),
+    usageLimit: z.coerce.number().int().min(0).default(0),
+    perCustomerLimit: z.coerce.number().int().min(0).default(0),
+    allowedEmails: z.array(z.string().email()).default([]),
+    isActive: z.boolean().default(true),
+});
+
+export const couponCreateSchema = couponBaseSchema
+  .refine((d) => d.type === "free_shipping" || d.value > 0, {
+    message: "Discount value must be greater than 0",
+    path: ["value"],
+  })
+  .refine((d) => d.type !== "percentage" || d.value <= 100, {
+    message: "Percentage cannot exceed 100",
+    path: ["value"],
+  });
+
+export const couponUpdateSchema = couponBaseSchema.partial();
+
+export const reviewCreateSchema = z.object({
+  productId: objectIdSchema,
+  name: z.string().trim().min(1, "Name is required").max(80),
+  email: z.string().trim().email("Invalid email address"),
+  rating: z.coerce.number().int().min(1, "Choose a star rating").max(5),
+  title: z.string().trim().max(120).default(""),
+  comment: z.string().trim().min(5, "Please write a few words").max(2000),
 });

@@ -5,11 +5,13 @@ import { notFound } from "next/navigation";
 import {
   getProductBySlug,
   getRelatedProducts,
+  getProductReviews,
 } from "@/lib/data/queries";
 import { serialize } from "@/lib/serialize";
 import { absoluteUrl, formatPrice, safeText } from "@/lib/utils";
 import { Breadcrumbs } from "@/components/layout/PageHero";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
+import { ProductReviews, type ReviewData } from "@/components/product/ProductReviews";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { RecentlyViewedProducts } from "@/components/product/RecentlyViewedProducts";
 import { TrackRecentlyViewed } from "@/components/product/TrackRecentlyViewed";
@@ -151,6 +153,13 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     : [];
   const related = serialize<ProductCardData[]>(relatedRaw);
 
+  const reviews = serialize<ReviewData[]>(
+    await getProductReviews(product._id)
+  );
+  const ratingAvg = reviews.length
+    ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+    : 0;
+
   const hasStock = productHasAnyStock(product);
   const preOrderAvailable = Boolean(product.allowPreOrder) && !product.isComingSoon;
 
@@ -162,6 +171,15 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     image: product.images?.filter(Boolean) || [],
     sku: product.slug,
     brand: { "@type": "Brand", name: "DAYAURA" },
+    ...(reviews.length
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(ratingAvg.toFixed(1)),
+            reviewCount: reviews.length,
+          },
+        }
+      : {}),
     offers: {
       "@type": "Offer",
       priceCurrency: "CAD",
@@ -280,7 +298,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             </p>
           ) : null}
           <p>
-            Returns accepted within 14 days for unworn items with tags attached.
+            Returns accepted within 7 days for unworn items with tags attached.
           </p>
           <p>
             <Link href="/shipping-returns" className="text-gold underline">
@@ -347,19 +365,11 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       <RelatedProducts products={related} title="Related products" />
       <RecentlyViewedProducts excludeId={product._id} limit={4} />
 
-      <section className="mt-16 border-t border-white/10 pt-10">
-        <h2 className="font-heading text-2xl">Customer notes</h2>
-        <p className="mt-3 text-sm text-muted">
-          Reviews are coming soon. Until then, explore{" "}
-          <Link href="/testimonials" className="text-gold">
-            community stories
-          </Link>
-          .
-        </p>
-        <p className="mt-2 text-xs text-muted">
-          From {formatPrice(product.price)} — CAD pricing.
-        </p>
-      </section>
+      <ProductReviews productId={product._id} initialReviews={reviews} />
+
+      <p className="mt-10 text-xs text-muted">
+        From {formatPrice(product.price)} — CAD pricing.
+      </p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import Page from "@/models/Page";
 import PageSection from "@/models/PageSection";
 import GalleryItem from "@/models/GalleryItem";
 import FAQ from "@/models/FAQ";
+import Review from "@/models/Review";
 import type { ProductFilters } from "@/types";
 
 export async function getCollections(activeOnly = true) {
@@ -263,4 +264,13 @@ export async function instantSearch(query: string, productLimit = 6, collectionL
     collections,
     totalProducts: productResult.total,
   };
+}
+
+export async function getProductReviews(productId: string) {
+  await connectDB();
+  return Review.find({ productId, isVisible: true })
+    .select("-email")
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
 }

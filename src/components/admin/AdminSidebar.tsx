@@ -13,6 +13,8 @@ import {
   Package,
   Settings,
   ShoppingBag,
+  Star,
+  Tag,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,6 +23,8 @@ const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
+  { href: "/admin/coupons", label: "Coupons", icon: Tag },
+  { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/collections", label: "Collections", icon: FolderOpen },
   { href: "/admin/pages", label: "Pages", icon: FileText },
   { href: "/admin/gallery", label: "Gallery", icon: Images },

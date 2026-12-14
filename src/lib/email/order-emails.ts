@@ -22,6 +22,10 @@ export interface OrderEmailPayload {
   }>;
   subtotal: number;
   shipping: number;
+  tax?: number;
+  taxLabel?: string;
+  discount?: number;
+  couponCode?: string;
   total: number;
   currency?: string;
   customerName: string;
@@ -77,7 +81,10 @@ function buildOrderDetails(order: OrderEmailPayload) {
     })),
     subtotal: order.subtotal,
     shipping: order.shipping,
-    tax: 0,
+    tax: order.tax ?? 0,
+    taxLabel: order.taxLabel,
+    discount: order.discount ?? 0,
+    couponCode: order.couponCode,
     total: order.total,
     currency: order.currency || "CAD",
     orderStatus: order.orderStatus as OrderStatus,

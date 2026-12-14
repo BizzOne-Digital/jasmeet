@@ -17,7 +17,7 @@ const DEFAULT_TRUST_ITEMS: Array<{ label: string; Icon: LucideIcon }> = [
   { label: "Premium Performance Fabric", Icon: Sparkles },
   { label: "Hidden Motivational Messages", Icon: HeartHandshake },
   { label: "Free Shipping over $100", Icon: Truck },
-  { label: "30-Day Returns", Icon: RefreshCw },
+  { label: "7-Day Returns", Icon: RefreshCw },
   { label: "Secure Checkout", Icon: Lock },
 ];
 

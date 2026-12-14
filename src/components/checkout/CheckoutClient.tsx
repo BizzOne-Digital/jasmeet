@@ -7,6 +7,8 @@ import { useCartStore } from "@/store/cart";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { Select } from "@/components/ui/Select";
+import { PROVINCES, calculateTax, round2 } from "@/lib/tax";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { formatPrice, cn } from "@/lib/utils";
 import { calculateShipping, isLocalDeliveryEligible } from "@/lib/shipping";
@@ -46,6 +48,16 @@ export function CheckoutClient({
   const [hadPreOrder, setHadPreOrder] = useState(false);
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
   const [postalCode, setPostalCode] = useState("");
+  const [province, setProvince] = useState("");
+  const [email, setEmail] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [couponMsg, setCouponMsg] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [coupon, setCoupon] = useState<{
+    code: string;
+    discount: number;
+    freeShipping: boolean;
+  } | null>(null);
 
   const hasItems = items.length > 0;
   const hasPreOrder = cartHasPreOrderItems(items);
@@ -78,8 +90,45 @@ export function CheckoutClient({
     ]
   );
 
-  const shipping = shippingCalc.shipping;
-  const total = subtotal + shipping;
+  const shipping = coupon?.freeShipping ? 0 : shippingCalc.shipping;
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
+  const taxInfo = calculateTax(subtotal - discount + shipping, province);
+  const total = round2(subtotal - discount + shipping + taxInfo.tax);
+
+  async function applyCoupon() {
+    if (!couponInput.trim()) return;
+    setCouponLoading(true);
+    setCouponMsg("");
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput, subtotal, email }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setCoupon(null);
+        setCouponMsg(json.error || "This discount code is not valid.");
+        return;
+      }
+      setCoupon({
+        code: json.data.code,
+        discount: json.data.discount,
+        freeShipping: json.data.freeShipping,
+      });
+      setCouponMsg("");
+    } catch {
+      setCouponMsg("Unable to check this code. Please try again.");
+    } finally {
+      setCouponLoading(false);
+    }
+  }
+
+  function removeCoupon() {
+    setCoupon(null);
+    setCouponInput("");
+    setCouponMsg("");
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -121,6 +170,7 @@ export function CheckoutClient({
         color: i.color,
       })),
       shippingMethod: method,
+      couponCode: coupon?.code,
       shippingAddress: shippingAddressData,
       notes: String(form.get("notes") || "") || undefined,
     };
@@ -255,7 +305,17 @@ export function CheckoutClient({
             <Input name="firstName" label="First name" required />
             <Input name="lastName" label="Last name" required />
           </div>
-          <Input name="email" type="email" label="Email" required />
+          <Input
+            name="email"
+            type="email"
+            label="Email"
+            required
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (coupon) removeCoupon();
+            }}
+          />
           <Input name="phone" label="Phone" required />
         </fieldset>
 
@@ -264,7 +324,15 @@ export function CheckoutClient({
           <Input name="address" label="Address" required />
           <div className="grid gap-4 sm:grid-cols-2">
             <Input name="city" label="City" required />
-            <Input name="province" label="Province" required />
+            <Select
+              name="province"
+              label="Province"
+              required
+              value={province}
+              onChange={(e) => setProvince(e.target.value)}
+              placeholder="Select province"
+              options={PROVINCES.map((p) => ({ label: p.name, value: p.code }))}
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
@@ -385,17 +453,78 @@ export function CheckoutClient({
             </li>
           ))}
         </ul>
-        <div className="mt-6 space-y-2 border-t border-white/10 pt-4 text-sm">
+        <div className="mt-6 border-t border-white/10 pt-4">
+          {coupon ? (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-beige">
+                Code <strong className="text-gold">{coupon.code}</strong> applied
+              </span>
+              <button
+                type="button"
+                onClick={removeCoupon}
+                className="text-xs uppercase tracking-[0.14em] text-muted hover:text-gold"
+              >
+                Remove
+              </button>
+            </div>
+          ) : (
+            <div>
+              <div className="flex gap-2">
+                <input
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void applyCoupon();
+                    }
+                  }}
+                  placeholder="Discount code"
+                  aria-label="Discount code"
+                  className="h-11 w-full border border-white/15 bg-transparent px-4 text-sm uppercase text-[#F5F0E6] placeholder:normal-case placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  loading={couponLoading}
+                  onClick={() => void applyCoupon()}
+                >
+                  Apply
+                </Button>
+              </div>
+              {couponMsg ? (
+                <p className="mt-2 text-xs text-red-400">{couponMsg}</p>
+              ) : null}
+            </div>
+          )}
+        </div>
+        <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm">
           <div className="flex justify-between">
             <span className="text-muted">Subtotal</span>
             <span>{formatPrice(subtotal)}</span>
           </div>
+          {discount > 0 ? (
+            <div className="flex justify-between text-gold">
+              <span>Discount ({coupon?.code})</span>
+              <span>-{formatPrice(discount)}</span>
+            </div>
+          ) : null}
           <div className="flex justify-between">
             <span className="text-muted">
               Shipping
               {shippingCalc.method === "local" ? " (local)" : ""}
             </span>
             <span>{shipping === 0 ? "Free" : formatPrice(shipping)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted">
+              {province
+                ? `${taxInfo.label} (${taxInfo.rate}%)`
+                : "Tax (HST/GST)"}
+            </span>
+            <span>
+              {province ? formatPrice(taxInfo.tax) : "Select province"}
+            </span>
           </div>
           <div className="flex justify-between text-base">
             <span>Total</span>

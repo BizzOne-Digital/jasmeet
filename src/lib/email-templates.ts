@@ -34,6 +34,9 @@ interface OrderDetails {
   subtotal: number;
   shipping: number;
   tax: number;
+  taxLabel?: string;
+  discount?: number;
+  couponCode?: string;
   total: number;
   currency?: string;
   orderStatus?: OrderStatus;
@@ -84,12 +87,13 @@ function renderTotals(order: OrderDetails): string {
         <span>Subtotal:</span>
         <span>${formatPrice(order.subtotal, order.currency)}</span>
       </div>
+      ${order.discount ? `<div class="total-row"><span>Discount${order.couponCode ? ` (${order.couponCode})` : ""}:</span><span>-${formatPrice(order.discount, order.currency)}</span></div>` : ""}
       <div class="total-row">
         <span>Shipping:</span>
         <span>${formatPrice(order.shipping, order.currency)}</span>
       </div>
       <div class="total-row">
-        <span>Tax:</span>
+        <span>${order.taxLabel || "Tax"}:</span>
         <span>${formatPrice(order.tax, order.currency)}</span>
       </div>
       <div class="total-row grand-total">
@@ -453,12 +457,13 @@ export function generateAdminOrderEmail(order: OrderDetails): string {
               <span>Subtotal:</span>
               <span>${formatPrice(order.subtotal, order.currency)}</span>
             </div>
+            ${order.discount ? `<div class="total-row"><span>Discount${order.couponCode ? ` (${order.couponCode})` : ""}:</span><span>-${formatPrice(order.discount, order.currency)}</span></div>` : ""}
             <div class="total-row">
               <span>Shipping:</span>
               <span>${formatPrice(order.shipping, order.currency)}</span>
             </div>
             <div class="total-row">
-              <span>Tax:</span>
+              <span>${order.taxLabel || "Tax"}:</span>
               <span>${formatPrice(order.tax, order.currency)}</span>
             </div>
             <div class="total-row grand-total">

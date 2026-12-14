@@ -37,6 +37,10 @@ export interface IOrder extends Document {
   subtotal: number;
   shipping: number;
   tax: number;
+  taxLabel?: string;
+  taxRate?: number;
+  discount: number;
+  couponCode?: string;
   total: number;
   shippingMethod: ShippingMethod;
   shippingAddress: IShippingAddress;
@@ -74,6 +78,10 @@ const OrderSchema = new Schema<IOrder>(
     subtotal: { type: Number, required: true },
     shipping: { type: Number, default: 0 },
     tax: { type: Number, default: 0 },
+    taxLabel: { type: String, default: "" },
+    taxRate: { type: Number, default: 0 },
+    discount: { type: Number, default: 0 },
+    couponCode: { type: String, default: "" },
     total: { type: Number, required: true },
     shippingMethod: {
       type: String,

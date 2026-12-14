@@ -9,6 +9,7 @@ import {
   sendOrderStatusEmail,
   sendAdminNewOrderEmail,
 } from "@/lib/email/order-emails";
+import { redeemCoupon } from "@/lib/coupons";
 import { getSiteSettings } from "@/lib/data/settings";
 import type { OrderEmailPayload } from "@/lib/email/order-emails";
 
@@ -42,6 +43,10 @@ export function buildOrderEmailPayload(
     })),
     subtotal: order.subtotal,
     shipping: order.shipping,
+    tax: order.tax,
+    taxLabel: order.taxLabel,
+    discount: order.discount,
+    couponCode: order.couponCode,
     total: order.total,
     currency,
     customerName:
@@ -122,6 +127,7 @@ export async function finalizePaidOrder(
     order.paymentIntentId = stripeData.paymentIntentId;
   }
   await order.save();
+  await redeemCoupon(order.couponCode);
 
   const settings = await getSiteSettings();
   const payload = buildOrderEmailPayload(order, settings.currency);

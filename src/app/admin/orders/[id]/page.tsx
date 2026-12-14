@@ -27,6 +27,10 @@ interface OrderDetail {
   hasPreOrderItems?: boolean;
   subtotal: number;
   shipping: number;
+  tax?: number;
+  taxLabel?: string;
+  discount?: number;
+  couponCode?: string;
   total: number;
   items: Array<{
     name: string;
@@ -283,12 +287,24 @@ export default function AdminOrderDetailPage() {
                 <span>Subtotal</span>
                 <span>{formatPrice(order.subtotal)}</span>
               </div>
+              {order.discount ? (
+                <div className="flex justify-between">
+                  <span>Discount{order.couponCode ? ` (${order.couponCode})` : ""}</span>
+                  <span>-{formatPrice(order.discount)}</span>
+                </div>
+              ) : null}
               <div className="flex justify-between">
                 <span>Shipping</span>
                 <span>
                   {order.shipping === 0 ? "Free" : formatPrice(order.shipping)}
                 </span>
               </div>
+              {order.tax ? (
+                <div className="flex justify-between">
+                  <span>{order.taxLabel || "Tax"}</span>
+                  <span>{formatPrice(order.tax)}</span>
+                </div>
+              ) : null}
               <div className="flex justify-between text-zinc-100">
                 <span>Total</span>
                 <span>{formatPrice(order.total)}</span>

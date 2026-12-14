@@ -72,10 +72,34 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    if (order.tax > 0) {
+      lineItems.push({
+        price_data: {
+          currency: "cad",
+          product_data: {
+            name: `${order.taxLabel || "Tax"}${order.taxRate ? ` (${order.taxRate}%)` : ""}`,
+          },
+          unit_amount: Math.round(order.tax * 100),
+        },
+        quantity: 1,
+      });
+    }
+
     const stripe = getStripe();
+    let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
+    if (order.discount > 0) {
+      const stripeCoupon = await stripe.coupons.create({
+        amount_off: Math.round(order.discount * 100),
+        currency: "cad",
+        duration: "once",
+        name: order.couponCode || "Discount",
+      });
+      discounts = [{ coupon: stripeCoupon.id }];
+    }
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: lineItems,
+      discounts,
       mode: 'payment',
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}&order_id=${orderId}`,
       cancel_url: `${origin}/checkout?canceled=true`,

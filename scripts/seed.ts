@@ -1051,13 +1051,6 @@ async function main() {
         "We process orders quickly to get them to you sooner. Contact us as soon as possible at dayauraofficial@gmail.com or 4377727498. If your order has not yet shipped, we will do our best to update or cancel it.",
       order: 2,
     },
-    {
-      category: "Orders",
-      question: "Do you offer gift messaging?",
-      answer:
-        "Yes — leave a note at checkout and we will include a complimentary DAYAURA message card with your order when available.",
-      order: 3,
-    },
     // Shipping
     {
       category: "Shipping",
@@ -1085,7 +1078,7 @@ async function main() {
       category: "Returns",
       question: "What is your return policy?",
       answer:
-        "Unworn, unwashed items with original tags may be returned within 14 days of delivery. Sale items and intimates may have limited return eligibility — see Shipping & Returns for full details.",
+        "Unworn, unwashed items with original tags may be returned within 7 days of delivery. Sale items and intimates may have limited return eligibility — see Shipping & Returns for full details.",
       order: 1,
     },
     {
