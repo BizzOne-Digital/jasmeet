@@ -27,6 +27,7 @@ export function CheckoutClient({
   localDeliveryFee = 0,
   localDeliveryPostalCodes = [],
   paymentConfigured = false,
+  taxEnabled = false,
 }: {
   shippingThreshold?: number;
   standardShippingRate?: number;
@@ -36,6 +37,7 @@ export function CheckoutClient({
   localDeliveryFee?: number;
   localDeliveryPostalCodes?: string[];
   paymentConfigured?: boolean;
+  taxEnabled?: boolean;
 }) {
   const router = useRouter();
   const items = useCartStore((s) => s.items);
@@ -92,7 +94,9 @@ export function CheckoutClient({
 
   const shipping = coupon?.freeShipping ? 0 : shippingCalc.shipping;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
-  const taxInfo = calculateTax(subtotal - discount + shipping, province);
+  const taxInfo = taxEnabled
+    ? calculateTax(subtotal - discount + shipping, province)
+    : { tax: 0, rate: 0, label: "Tax" };
   const total = round2(subtotal - discount + shipping + taxInfo.tax);
 
   async function applyCoupon() {
@@ -516,6 +520,7 @@ export function CheckoutClient({
             </span>
             <span>{shipping === 0 ? "Free" : formatPrice(shipping)}</span>
           </div>
+          {taxEnabled ? (
           <div className="flex justify-between">
             <span className="text-muted">
               {province
@@ -526,6 +531,7 @@ export function CheckoutClient({
               {province ? formatPrice(taxInfo.tax) : "Select province"}
             </span>
           </div>
+          ) : null}
           <div className="flex justify-between text-base">
             <span>Total</span>
             <span>{formatPrice(total)}</span>

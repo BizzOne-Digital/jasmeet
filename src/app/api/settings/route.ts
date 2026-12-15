@@ -24,6 +24,7 @@ const publicSettingsFields = [
   "shippingProcessingTime",
   "shippingDeliveryEstimate",
   "localDeliveryEnabled",
+  "taxEnabled",
   "localDeliveryFee",
   "localDeliveryPostalCodes",
   "firstOrderDiscountText",

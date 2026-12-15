@@ -139,10 +139,12 @@ export async function POST(request: Request) {
       if (result.freeShipping) shippingAmount = 0;
     }
 
-    const taxResult = calculateTax(
+    const taxResult = settings.taxEnabled
+      ? calculateTax(
       subtotal - discount + shippingAmount,
       shippingAddress.province
-    );
+        )
+      : { tax: 0, rate: 0, label: "Tax" };
     const tax = taxResult.tax;
     const total = round2(subtotal - discount + shippingAmount + tax);
     const orderNumber = await generateOrderNumber();

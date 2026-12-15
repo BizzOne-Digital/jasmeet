@@ -58,6 +58,7 @@ export interface SiteSettingsData {
   shippingProcessingTime: string;
   shippingDeliveryEstimate: string;
   localDeliveryEnabled: boolean;
+  taxEnabled: boolean;
   localDeliveryFee: number;
   localDeliveryPostalCodes: string[];
   firstOrderDiscountText: string;

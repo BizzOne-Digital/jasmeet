@@ -36,7 +36,7 @@ export function NewsletterForm({
         throw new Error(data?.error || "Something went wrong");
       }
       setStatus("success");
-      setMessage("You're on the list. Welcome to DAYAURA.");
+      setMessage("You're on the list. Welcome to DAYAURA. Use code WELCOME10 for 10% off your first order.");
       setEmail("");
     } catch (err) {
       setStatus("error");

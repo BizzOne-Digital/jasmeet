@@ -29,6 +29,7 @@ export default async function CheckoutPage() {
           localDeliveryFee={settings.localDeliveryFee}
           localDeliveryPostalCodes={settings.localDeliveryPostalCodes}
           paymentConfigured={paymentConfigured}
+          taxEnabled={settings.taxEnabled}
         />
       </div>
     </div>

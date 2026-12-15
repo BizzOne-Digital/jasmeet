@@ -230,6 +230,7 @@ export const siteSettingsUpdateSchema = z.object({
   shippingProcessingTime: z.string().optional(),
   shippingDeliveryEstimate: z.string().optional(),
   localDeliveryEnabled: z.boolean().optional(),
+  taxEnabled: z.boolean().optional(),
   localDeliveryFee: z.number().min(0).optional(),
   localDeliveryPostalCodes: z.array(z.string()).optional(),
   firstOrderDiscountText: z.string().optional(),

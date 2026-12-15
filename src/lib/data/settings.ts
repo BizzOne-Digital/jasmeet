@@ -25,6 +25,7 @@ const defaultSettings: SiteSettingsData = {
   shippingProcessingTime: "1–2 business days for in-stock products",
   shippingDeliveryEstimate: "2–7 business days after dispatch",
   localDeliveryEnabled: false,
+  taxEnabled: false,
   localDeliveryFee: 0,
   localDeliveryPostalCodes: [],
   firstOrderDiscountText: "10% OFF your first order when you join our email list",
@@ -66,6 +67,7 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
       shippingDeliveryEstimate:
         settings.shippingDeliveryEstimate ??
         defaultSettings.shippingDeliveryEstimate,
+      taxEnabled: settings.taxEnabled ?? defaultSettings.taxEnabled,
       localDeliveryEnabled:
         settings.localDeliveryEnabled ?? defaultSettings.localDeliveryEnabled,
       localDeliveryFee:

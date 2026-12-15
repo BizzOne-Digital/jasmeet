@@ -20,7 +20,7 @@ const ReviewSchema = new Schema<IReview>(
     rating: { type: Number, required: true, min: 1, max: 5 },
     title: { type: String, default: "", maxlength: 120 },
     comment: { type: String, required: true, maxlength: 2000 },
-    isVisible: { type: Boolean, default: true },
+    isVisible: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

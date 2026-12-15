@@ -69,7 +69,7 @@ export default function AdminReviewsPage() {
     <>
       <AdminHeader
         title="Reviews"
-        subtitle="Customer reviews are published immediately. Hide or delete any that break your rules."
+        subtitle="New reviews stay hidden until you approve them here."
         onMenuClick={openSidebar}
       />
       <main className={`${adminPageClass} space-y-3`}>
@@ -99,7 +99,7 @@ export default function AdminReviewsPage() {
                     </span>
                     <span>{new Date(r.createdAt).toLocaleDateString()}</span>
                     {!r.isVisible ? (
-                      <span className="uppercase text-amber-400">Hidden</span>
+                      <span className="uppercase text-amber-400">Pending approval</span>
                     ) : null}
                   </div>
                   {r.title ? (
@@ -115,7 +115,7 @@ export default function AdminReviewsPage() {
                     onClick={() => void toggle(r)}
                     className="rounded px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800"
                   >
-                    {r.isVisible ? "Hide" : "Show"}
+                    {r.isVisible ? "Unpublish" : "Approve"}
                   </button>
                   <button
                     type="button"

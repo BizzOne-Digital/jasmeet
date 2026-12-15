@@ -4,7 +4,6 @@ import Review from "@/models/Review";
 import Product from "@/models/Product";
 import { reviewCreateSchema, objectIdSchema } from "@/lib/validations/api";
 import { stripHtml } from "@/lib/sanitize";
-import { revalidateProductPaths } from "@/lib/revalidate";
 import { jsonSuccess, jsonError, handleRouteError } from "@/lib/api-response";
 
 /** Public: ?productId=... lists visible reviews. Admin: ?all=true lists everything. */
@@ -66,10 +65,7 @@ export async function POST(request: Request) {
       comment: stripHtml(data.comment),
     });
 
-    revalidateProductPaths(product.slug);
-    const { email: _omit, ...publicReview } = review.toObject();
-    void _omit;
-    return jsonSuccess(publicReview, 201);
+    return jsonSuccess({ _id: String(review._id), pendingApproval: true }, 201);
   } catch (error) {
     return handleRouteError(error);
   }

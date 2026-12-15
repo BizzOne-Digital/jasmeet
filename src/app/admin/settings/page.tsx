@@ -43,6 +43,7 @@ const settingsSchema = z.object({
   shippingProcessingTime: z.string().optional(),
   shippingDeliveryEstimate: z.string().optional(),
   localDeliveryEnabled: z.boolean(),
+  taxEnabled: z.boolean(),
   localDeliveryFee: z.coerce.number().min(0),
   localDeliveryPostalCodesText: z.string().optional(),
   firstOrderDiscountText: z.string().optional(),
@@ -96,6 +97,7 @@ export default function AdminSettingsPage() {
             "2–7 business days after dispatch",
           shippingThreshold: result.data.shippingThreshold ?? 100,
           localDeliveryEnabled: result.data.localDeliveryEnabled ?? false,
+          taxEnabled: result.data.taxEnabled ?? false,
           localDeliveryFee: result.data.localDeliveryFee ?? 0,
           localDeliveryPostalCodesText: (
             result.data.localDeliveryPostalCodes || []
@@ -391,6 +393,14 @@ export default function AdminSettingsPage() {
                         {...register("shippingDeliveryEstimate")}
                       />
                     </div>
+                    <label className="flex items-center gap-2 text-sm text-zinc-300 md:col-span-2">
+                      <input
+                        type="checkbox"
+                        {...register("taxEnabled")}
+                        className="rounded border-white/20 bg-black"
+                      />
+                      Charge GST/HST at checkout (rate is set by the customer&apos;s province)
+                    </label>
                     <label className="flex items-center gap-2 text-sm text-zinc-300 md:col-span-2">
                       <input
                         type="checkbox"

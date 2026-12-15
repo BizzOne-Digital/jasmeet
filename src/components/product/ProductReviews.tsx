@@ -43,7 +43,7 @@ export function ProductReviews({
   productId: string;
   initialReviews: ReviewData[];
 }) {
-  const [reviews, setReviews] = useState(initialReviews);
+  const [reviews] = useState(initialReviews);
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
@@ -84,7 +84,6 @@ export function ProductReviews({
       if (!res.ok || !json.success) {
         throw new Error(json.error || "Unable to submit review");
       }
-      setReviews((prev) => [json.data as ReviewData, ...prev]);
       setStatus("done");
     } catch (err) {
       setStatus("idle");
@@ -143,7 +142,7 @@ export function ProductReviews({
         <div className="h-fit border border-white/10 bg-surface p-6">
           {status === "done" ? (
             <p className="text-sm text-beige">
-              Thank you. Your review has been posted.
+              Thank you. Your review has been submitted and will appear once approved.
             </p>
           ) : (
             <form onSubmit={onSubmit} className="space-y-4">

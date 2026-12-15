@@ -24,6 +24,7 @@ export interface ISiteSettings extends Document {
   shippingDeliveryEstimate: string;
   /** Enable personal/local delivery for matching postal codes. */
   localDeliveryEnabled: boolean;
+  taxEnabled: boolean;
   localDeliveryFee: number;
   /** Comma-separated or array of eligible postal codes / prefixes (e.g. M5V, L6A1B2). */
   localDeliveryPostalCodes: string[];
@@ -68,6 +69,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       default: "2–7 business days after dispatch",
     },
     localDeliveryEnabled: { type: Boolean, default: false },
+    taxEnabled: { type: Boolean, default: false },
     localDeliveryFee: { type: Number, default: 0 },
     localDeliveryPostalCodes: { type: [String], default: [] },
     firstOrderDiscountText: {
