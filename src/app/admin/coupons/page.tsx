@@ -32,6 +32,9 @@ interface CouponItem {
   perCustomerLimit: number;
   usedCount: number;
   allowedEmails: string[];
+  creatorName?: string;
+  creatorEmail?: string;
+  commissionPercent?: number;
   isActive: boolean;
 }
 
@@ -46,6 +49,9 @@ interface FormState {
   usageLimit: string;
   perCustomerLimit: string;
   allowedEmails: string;
+  creatorName: string;
+  creatorEmail: string;
+  commissionPercent: string;
   isActive: boolean;
 }
 
@@ -60,6 +66,9 @@ const EMPTY: FormState = {
   usageLimit: "0",
   perCustomerLimit: "0",
   allowedEmails: "",
+  creatorName: "",
+  creatorEmail: "",
+  commissionPercent: "0",
   isActive: true,
 };
 
@@ -129,6 +138,9 @@ export default function AdminCouponsPage() {
       usageLimit: String(c.usageLimit),
       perCustomerLimit: String(c.perCustomerLimit),
       allowedEmails: c.allowedEmails.join("\n"),
+      creatorName: c.creatorName || "",
+      creatorEmail: c.creatorEmail || "",
+      commissionPercent: String(c.commissionPercent ?? 0),
       isActive: c.isActive,
     });
     setShowForm(true);
@@ -158,6 +170,9 @@ export default function AdminCouponsPage() {
       usageLimit: Number(form.usageLimit) || 0,
       perCustomerLimit: Number(form.perCustomerLimit) || 0,
       allowedEmails: emails,
+      creatorName: form.creatorName,
+      creatorEmail: form.creatorEmail,
+      commissionPercent: Number(form.commissionPercent) || 0,
       isActive: form.isActive,
     };
     setSaving(true);
@@ -347,6 +362,37 @@ export default function AdminCouponsPage() {
                   value={form.allowedEmails}
                   onChange={(e) => set("allowedEmails", e.target.value)}
                   placeholder="influencer@example.com"
+                />
+              </div>
+              <div>
+                <label className={adminLabelClass}>Creator name (optional)</label>
+                <input
+                  className={adminFieldClass}
+                  value={form.creatorName}
+                  onChange={(e) => set("creatorName", e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={adminLabelClass}>
+                  Creator email (gets code and sale emails)
+                </label>
+                <input
+                  type="email"
+                  className={adminFieldClass}
+                  value={form.creatorEmail}
+                  onChange={(e) => set("creatorEmail", e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={adminLabelClass}>Creator commission (%)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="0.1"
+                  className={adminFieldClass}
+                  value={form.commissionPercent}
+                  onChange={(e) => set("commissionPercent", e.target.value)}
                 />
               </div>
               <label className="flex items-center gap-2 text-sm text-zinc-300">

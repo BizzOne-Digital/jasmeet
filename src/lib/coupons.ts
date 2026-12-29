@@ -1,6 +1,8 @@
 import Coupon, { type ICoupon } from "@/models/Coupon";
 import Order from "@/models/Order";
 import { round2 } from "@/lib/tax";
+import { sendCreatorSaleEmail } from "@/lib/email/coupon-emails";
+import { ensureLiveContent } from "@/lib/bootstrap";
 
 export interface CouponResult {
   ok: boolean;
@@ -29,6 +31,7 @@ export async function evaluateCoupon(input: {
   subtotal: number;
   email?: string;
 }): Promise<CouponResult> {
+  await ensureLiveContent();
   const code = normalizeCouponCode(input.code || "");
   if (!code) return fail("Enter a discount code.");
 
@@ -88,7 +91,20 @@ export async function evaluateCoupon(input: {
   };
 }
 
-export async function redeemCoupon(code?: string | null) {
+/** Call once per successful order. Notifies the creator without any customer data. */
+export async function redeemCoupon(
+  code?: string | null,
+  sale?: { subtotal: number; discount: number }
+) {
   if (!code) return;
-  await Coupon.updateOne({ code }, { $inc: { usedCount: 1 } });
+  const coupon = await Coupon.findOneAndUpdate(
+    { code },
+    { $inc: { usedCount: 1 } },
+    { new: true }
+  );
+  if (coupon?.creatorEmail && sale) {
+    await sendCreatorSaleEmail(coupon, {
+      netAmount: round2(sale.subtotal - sale.discount),
+    });
+  }
 }

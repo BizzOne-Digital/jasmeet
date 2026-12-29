@@ -7,6 +7,7 @@ import PageSection from "@/models/PageSection";
 import GalleryItem from "@/models/GalleryItem";
 import FAQ from "@/models/FAQ";
 import Review from "@/models/Review";
+import { ensureLiveContent } from "@/lib/bootstrap";
 import type { ProductFilters } from "@/types";
 
 export async function getCollections(activeOnly = true) {
@@ -213,6 +214,7 @@ export async function getGalleryItems(collectionSlug?: string) {
 
 export async function getFAQs() {
   await connectDB();
+  await ensureLiveContent();
   return FAQ.find({ isActive: true }).sort({ category: 1, order: 1 }).lean();
 }
 

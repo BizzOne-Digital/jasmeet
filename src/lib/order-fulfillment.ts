@@ -127,7 +127,10 @@ export async function finalizePaidOrder(
     order.paymentIntentId = stripeData.paymentIntentId;
   }
   await order.save();
-  await redeemCoupon(order.couponCode);
+  await redeemCoupon(order.couponCode, {
+    subtotal: order.subtotal,
+    discount: order.discount,
+  });
 
   const settings = await getSiteSettings();
   const payload = buildOrderEmailPayload(order, settings.currency);

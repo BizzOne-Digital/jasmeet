@@ -179,7 +179,10 @@ export async function POST(request: Request) {
         );
       }
       await order.save();
-      await redeemCoupon(order.couponCode);
+      await redeemCoupon(order.couponCode, {
+        subtotal: order.subtotal,
+        discount: order.discount,
+      });
 
       try {
         const payload = buildOrderEmailPayload(order, settings.currency);

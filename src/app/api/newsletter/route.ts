@@ -1,6 +1,8 @@
 import { connectDB } from "@/lib/mongodb";
 import NewsletterSubscriber from "@/models/NewsletterSubscriber";
 import { newsletterSchema } from "@/lib/validations/api";
+import { sendWelcomeEmail } from "@/lib/email/coupon-emails";
+import { ensureLiveContent, WELCOME_CODE } from "@/lib/bootstrap";
 import { jsonSuccess, jsonError, handleRouteError } from "@/lib/api-response";
 
 export async function POST(request: Request) {
@@ -19,10 +21,13 @@ export async function POST(request: Request) {
       existing.isActive = true;
       existing.subscribedAt = new Date();
       await existing.save();
+      await sendWelcomeEmail(normalizedEmail, WELCOME_CODE);
       return jsonSuccess(existing);
     }
 
     const subscriber = await NewsletterSubscriber.create({ email: normalizedEmail });
+    await ensureLiveContent();
+    await sendWelcomeEmail(normalizedEmail, WELCOME_CODE);
     return jsonSuccess(subscriber, 201);
   } catch (error) {
     if (

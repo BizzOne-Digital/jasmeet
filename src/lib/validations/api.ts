@@ -256,6 +256,9 @@ const couponBaseSchema = z.object({
     usageLimit: z.coerce.number().int().min(0).default(0),
     perCustomerLimit: z.coerce.number().int().min(0).default(0),
     allowedEmails: z.array(z.string().email()).default([]),
+    creatorName: z.string().trim().max(100).default(""),
+    creatorEmail: z.union([z.literal(""), z.string().trim().email()]).default(""),
+    commissionPercent: z.coerce.number().min(0).max(100).default(0),
     isActive: z.boolean().default(true),
 });
 

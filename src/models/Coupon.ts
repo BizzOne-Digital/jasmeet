@@ -19,6 +19,11 @@ export interface ICoupon extends Document {
   usedCount: number;
   /** If set, only these emails can use the code (influencers / selected customers). */
   allowedEmails: string[];
+  /** Creator / influencer who owns this code (optional) */
+  creatorName?: string;
+  creatorEmail?: string;
+  /** Percent of net sale (after discount, excl. shipping/tax) paid to the creator */
+  commissionPercent: number;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -37,6 +42,9 @@ const CouponSchema = new Schema<ICoupon>(
     perCustomerLimit: { type: Number, default: 0, min: 0 },
     usedCount: { type: Number, default: 0, min: 0 },
     allowedEmails: { type: [String], default: [] },
+    creatorName: { type: String, default: "" },
+    creatorEmail: { type: String, default: "", lowercase: true, trim: true },
+    commissionPercent: { type: Number, default: 0, min: 0, max: 100 },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
